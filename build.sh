@@ -48,7 +48,8 @@ assert 'newsletter: true' in s
 assert 'Wersja przedwdrożeniowa' not in h
 print('AEF: all three frontend forms enabled; privacy and real contact updated.')
 PY
-node --experimental-default-type=module --input-type=module <<'JS'
+printf '%s\n' '{"type":"module"}' > public/js/wix/package.json
+node --input-type=module <<'JS'
 import { getForm } from './public/js/wix/forms.js';
 for(const [id,name,count] of [
 ['aeee90aa-a346-4e96-b4d2-4c0692d7e538','MED.09',2],
@@ -59,3 +60,5 @@ for(const [id,name,count] of [
  console.log('AEF: anonymous schema OK: '+name+' ('+form.fields.length+' fields)');
 }
 JS
+
+rm -f public/js/wix/package.json
