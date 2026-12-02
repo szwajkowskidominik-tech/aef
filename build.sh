@@ -65,25 +65,26 @@ rm -f public/js/wix/package.json
 
 
 # Approved round AEF logo, uploaded from the user's exact attachment 4649.png.
-curl --fail --silent --show-error --location --retry 3 'https://static.wixstatic.com/media/9f9a46_a25567dc387d47d0b67f568eb610ad5d~mv2.webp' -o public/aef-logo-approved.webp
+curl --fail --silent --show-error --location --retry 3 'https://static.wixstatic.com/media/9f9a46_9ef29908b853426b84aa826dd4e0eb00~mv2.png' -o public/aef-logo-full.png
 python3 - <<'PY'
 from pathlib import Path
 import re
 p=Path('public/index.html')
 before=p.read_text(encoding='utf-8')
-asset=Path('public/aef-logo-approved.webp').read_bytes()
-assert len(asset)>1024 and asset[:4]==b'RIFF' and asset[8:12]==b'WEBP', 'Invalid uploaded logo'
+asset=Path('public/aef-logo-full.png').read_bytes()
+assert len(asset)>1024 and asset[:8]==bytes.fromhex('89504e470d0a1a0a') and asset[25]==6, 'Invalid uploaded logo'
 pattern=r'<div class="hero-art" aria-hidden="true"><img src="[^"]+" alt=""><span>AEF</span></div>'
-new='<div class="hero-art"><img src="/aef-logo-approved.webp" alt="Akademia Edukacji Farmaceutycznej – logo okrągłe" width="1248" height="1248"></div>'
+new='<div class="hero-art"><img src="/aef-logo-full.png" alt="Akademia Edukacji Farmaceutycznej – logo okrągłe" width="1398" height="1398"></div>'
 h,n=re.subn(pattern,lambda _:new,before)
 assert n==1, 'Expected exactly one old circular emblem'
-css='<style>.hero-art{background:none;border:0;min-height:0;aspect-ratio:1;overflow:visible}.hero-art img{position:static;display:block;width:100%;height:auto;max-height:none;object-fit:contain;clip-path:none;border-radius:50%}@media(max-width:850px){.hero-art{width:280px;min-height:0;max-width:100%}}@media(max-width:480px){.hero-art{width:240px;min-height:0}}</style>'
+css='<style>.hero-art{background:none;border:0;min-height:0;aspect-ratio:1;overflow:visible}.hero-art img{position:static;display:block;width:100%;height:auto;max-height:none;object-fit:contain;clip-path:none;border-radius:0;max-width:100%;margin:0}@media(max-width:850px){.hero-art{width:280px;min-height:0;max-width:100%}}@media(max-width:480px){.hero-art{width:240px;min-height:0}}</style>'
 assert h.count('</head>')==1
 h=h.replace('</head>',css+'</head>',1)
 forms=lambda s:re.findall(r'<form\b[^>]*>[\s\S]*?</form>',s)
 assert len(forms(before))==3 and forms(before)==forms(h), 'Form content changed'
-assert h.count('src="/aef-logo-approved.webp"')==1
+assert h.count('src="/aef-logo-full.png"')==1
 p.write_text(h,encoding='utf-8')
 assert 'clip-path:circle(45.2%' not in h
-print('AEF: full approved logo, no tight clipping; all three form blocks unchanged.')
+assert 'border-radius:0;max-width:100%;margin:0' in h
+print('AEF: complete original seal with transparent exterior, PNG alpha verified, no CSS cropping; all three form blocks unchanged.')
 PY
