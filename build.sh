@@ -77,12 +77,13 @@ pattern=r'<div class="hero-art" aria-hidden="true"><img src="[^"]+" alt=""><span
 new='<div class="hero-art"><img src="/aef-logo-approved.webp" alt="Akademia Edukacji Farmaceutycznej – logo okrągłe" width="1248" height="1248"></div>'
 h,n=re.subn(pattern,lambda _:new,before)
 assert n==1, 'Expected exactly one old circular emblem'
-css='<style>.hero-art{background:none;border:0;min-height:0;aspect-ratio:1;overflow:visible}.hero-art img{position:static;display:block;width:100%;height:auto;max-height:none;object-fit:contain;clip-path:circle(45.2% at 50% 50%)}@media(max-width:850px){.hero-art{width:280px;min-height:0;max-width:100%}}@media(max-width:480px){.hero-art{width:240px;min-height:0}}</style>'
+css='<style>.hero-art{background:none;border:0;min-height:0;aspect-ratio:1;overflow:visible}.hero-art img{position:static;display:block;width:100%;height:auto;max-height:none;object-fit:contain;clip-path:none;border-radius:50%}@media(max-width:850px){.hero-art{width:280px;min-height:0;max-width:100%}}@media(max-width:480px){.hero-art{width:240px;min-height:0}}</style>'
 assert h.count('</head>')==1
 h=h.replace('</head>',css+'</head>',1)
 forms=lambda s:re.findall(r'<form\b[^>]*>[\s\S]*?</form>',s)
 assert len(forms(before))==3 and forms(before)==forms(h), 'Form content changed'
 assert h.count('src="/aef-logo-approved.webp"')==1
 p.write_text(h,encoding='utf-8')
-print('AEF: exact approved uploaded logo installed; all three form blocks unchanged.')
+assert 'clip-path:circle(45.2%' not in h
+print('AEF: full approved logo, no tight clipping; all three form blocks unchanged.')
 PY
